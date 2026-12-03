@@ -1,0 +1,539 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #0b1120;
+    color: #e5e7eb;
+}
+
+.dashboard {
+    max-width: 1500px;
+    margin: auto;
+    padding: 25px 35px;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 22px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #263247;
+    gap: 20px;
+}
+
+.header h1 {
+    font-size: 27px;
+    color: #ffffff;
+}
+
+.header p {
+    color: #94a3b8;
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #172337;
+    padding: 10px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #f59e0b;
+}
+
+/* MAIN TWO-COLUMN LAYOUT */
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 25px;
+    align-items: stretch;
+}
+
+/* CAMERA */
+
+.camera-section,
+.information-section {
+    background: #121c2e;
+    border: 1px solid #263247;
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 15px;
+}
+
+h2 {
+    font-size: 18px;
+    color: #f8fafc;
+}
+
+.live-label {
+    color: #f87171;
+    background: #451a1a;
+    padding: 5px 11px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.camera-container {
+    width: 100%;
+    height: 350px;
+    background: #050a13;
+    border-radius: 9px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.camera-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.camera-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 2px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.camera-footer strong {
+    color: #4ade80;
+}
+
+/* STABILITY */
+
+.stability {
+    margin-top: 10px;
+}
+
+.stability-heading {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+}
+
+.progress-track {
+    height: 7px;
+    background: #263247;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #38bdf8;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+/* DETECTION INFORMATION */
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+    margin: 18px 0;
+}
+
+.metric-card {
+    background: #1a2940;
+    border: 1px solid #2b3b53;
+    border-radius: 9px;
+    padding: 17px;
+    min-height: 95px;
+}
+
+.metric-card span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.metric-card h3 {
+    margin-top: 12px;
+    font-size: 19px;
+    color: #f8fafc;
+    overflow-wrap: anywhere;
+}
+
+.info-card {
+    background: #172337;
+    border: 1px solid #293a52;
+    padding: 18px;
+    border-radius: 9px;
+    margin-bottom: 13px;
+}
+
+.info-card h3 {
+    color: #cbd5e1;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.info-card p {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.info-card small {
+    display: block;
+    color: #38bdf8;
+    margin-top: 8px;
+}
+
+/* GAS SIMULATION PANEL */
+
+.gas-section {
+    margin-top: 24px;
+    padding: 23px;
+    background: #121c2e;
+    border: 1px solid #263247;
+    border-radius: 13px;
+}
+
+.gas-subtitle {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.simulation-label {
+    background: #332b17;
+    color: #fbbf24;
+    border: 1px solid #66501b;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.gas-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.gas-control-card {
+    background: #1a2940;
+    border: 1px solid #2b3b53;
+    padding: 21px;
+    border-radius: 10px;
+}
+
+.gas-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.gas-heading h3 {
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+.gas-heading strong {
+    font-size: 25px;
+    color: #38bdf8;
+}
+
+.gas-control-card input[type="range"] {
+    width: 100%;
+    height: 8px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+}
+
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+.gas-meter {
+    height: 9px;
+    background: #0b1120;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 22px;
+}
+
+.gas-meter div {
+    width: 0%;
+    height: 100%;
+    background: #38bdf8;
+    border-radius: 10px;
+    transition: width 0.2s ease, background 0.2s ease;
+}
+
+.gas-help {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 17px;
+}
+
+/* GAS STATUS */
+
+.gas-status-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: #142d29;
+    border: 1px solid #24634b;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 18px;
+    transition: background 0.2s ease;
+}
+
+.gas-status-card.alert {
+    background: #3b191f;
+    border-color: #a83243;
+}
+
+.gas-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.gas-status-indicator > span {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #4ade80;
+    flex-shrink: 0;
+}
+
+.gas-status-card.alert .gas-status-indicator > span {
+    background: #f87171;
+    box-shadow: 0 0 12px #f87171;
+}
+
+.gas-status-indicator h3 {
+    color: #4ade80;
+    font-size: 16px;
+}
+
+.gas-status-card.alert .gas-status-indicator h3 {
+    color: #f87171;
+}
+
+.gas-status-indicator p {
+    color: #cbd5e1;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.gas-status-details {
+    display: flex;
+    gap: 28px;
+}
+
+.gas-status-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.gas-status-details span {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.gas-status-details strong {
+    font-size: 17px;
+    color: #f8fafc;
+}
+
+.gas-disclaimer {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+/* LOWER DETAILS */
+
+.details-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 22px;
+}
+
+.details-section .info-card {
+    margin: 0;
+    min-height: 130px;
+}
+
+/* AGENTS */
+
+.agents-section {
+    margin-top: 25px;
+    background: #121c2e;
+    border: 1px solid #263247;
+    border-radius: 13px;
+    padding: 22px;
+}
+
+.agents-section .section-heading span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.agents-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+}
+
+.agent,
+.agent-card {
+    background: #1a2940;
+    border: 1px solid #2b3b53;
+    padding: 17px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.agent.active {
+    border-color: #24634b;
+}
+
+.agent-name {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.agent-status {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.agent.active .agent-status {
+    color: #4ade80;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 25px 0 5px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .details-section {
+        grid-template-columns: 1fr;
+    }
+
+    .agents-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .gas-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .gas-status-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .gas-status-details {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 550px) {
+    .dashboard {
+        padding: 15px;
+    }
+
+    .header {
+        align-items: flex-start;
+        gap: 15px;
+        flex-direction: column;
+    }
+
+    .camera-container {
+        height: 240px;
+    }
+
+    .agents-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* ALARM SOUND BUTTON */
+
+.sound-toggle {
+    margin-top: 12px;
+    padding: 9px 13px;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #1e3a5f;
+    color: #bfdbfe;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sound-toggle:hover {
+    background: #254b78;
+}
+
+.sound-toggle.enabled {
+    background: #14532d;
+    border-color: #16a34a;
+    color: #bbf7d0;
+}

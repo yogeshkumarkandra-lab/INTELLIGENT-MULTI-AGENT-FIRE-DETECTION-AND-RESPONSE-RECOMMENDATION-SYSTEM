@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Fire and Gas Safety System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+    <header class="header">
+        <div>
+            <h1>Intelligent Multi-Agent Fire Detection & Response System</h1>
+            <p>Fire Monitoring and Simulated Gas Leakage Detection</p>
+        </div>
+
+        <div class="connection">
+            <span class="status-dot"></span>
+            <span id="connectionStatus">Connecting...</span>
+        </div>
+    </header>
+
+    <!-- MAIN TWO-COLUMN SECTION -->
+    <main class="main-layout">
+
+        <!-- LEFT: CAMERA -->
+        <section class="camera-section">
+
+            <div class="section-heading">
+                <h2>Live Camera Monitoring</h2>
+                <span class="live-label">LIVE</span>
+            </div>
+
+            <div class="camera-container">
+                <img id="cameraFeed" src="/video_feed" alt="Live camera feed">
+            </div>
+
+            <div class="camera-footer">
+                <span>Camera Status</span>
+                <strong id="cameraStatus">Initializing...</strong>
+            </div>
+
+            <div class="stability">
+                <div class="stability-heading">
+                    <span>Detection Stability</span>
+                    <span id="stabilityText">0 / 8</span>
+                </div>
+
+                <div class="progress-track">
+                    <div id="stabilityBar" class="progress-fill"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT: DETECTION INFORMATION -->
+        <section class="information-section">
+
+            <h2>Detection Overview</h2>
+
+            <div class="metrics-grid">
+
+                <div class="metric-card">
+                    <span>Detection</span>
+                    <h3 id="detection">Waiting...</h3>
+                </div>
+
+                <div class="metric-card">
+                    <span>Confidence</span>
+                    <h3 id="confidence">0%</h3>
+                </div>
+
+                <div class="metric-card">
+                    <span>Risk Level</span>
+                    <h3 id="risk">Waiting...</h3>
+                </div>
+
+               <div class="metric-card">
+    <span>Alarm Status</span>
+    <h3 id="alarm">OFF</h3>
+
+    <button id="soundToggle" class="sound-toggle" type="button">
+        Enable Alarm Sound
+    </button>
+</div>
+
+            </div>
+
+            <div class="info-card">
+                <h3>Fire Classification</h3>
+                <p id="fireType">Waiting for detection...</p>
+            </div>
+            <div class="info-card">
+    <h3>SMS Notification</h3>
+    <p id="notification">Not triggered</p>
+</div>
+
+            <div class="info-card">
+                <h3>Fire Condition Analysis</h3>
+                <p id="condition">Waiting...</p>
+                <small id="conditionConfidence">Confidence: 0%</small>
+                <p id="conditionDescription"></p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- SIMULATED GAS LEAKAGE PANEL -->
+    <section class="gas-section" id="gasSection">
+
+        <div class="section-heading">
+            <div>
+                <h2>Gas Leakage Simulation</h2>
+                <p class="gas-subtitle">
+                    Manually adjustable simulated gas level — no physical sensor connected
+                </p>
+            </div>
+
+            <span class="simulation-label">SIMULATION</span>
+        </div>
+
+        <div class="gas-layout">
+
+            <!-- GAS LEVEL -->
+            <div class="gas-control-card">
+
+                <div class="gas-heading">
+                    <h3>Simulated Gas Level</h3>
+                    <strong id="gasLevelValue">0%</strong>
+                </div>
+
+                <input
+                    type="range"
+                    id="gasLevelSlider"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="1"
+                >
+
+                <div class="slider-labels">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+
+                <div class="gas-meter">
+                    <div id="gasMeterFill"></div>
+                </div>
+
+                <p class="gas-help">
+                    Move the slider to simulate increasing or decreasing gas levels.
+                </p>
+
+            </div>
+
+            <!-- THRESHOLD -->
+            <div class="gas-control-card">
+
+                <div class="gas-heading">
+                    <h3>Alert Threshold</h3>
+                    <strong id="gasThresholdValue">60%</strong>
+                </div>
+
+                <input
+                    type="range"
+                    id="gasThresholdSlider"
+                    min="10"
+                    max="100"
+                    value="60"
+                    step="1"
+                >
+
+                <div class="slider-labels">
+                    <span>10%</span>
+                    <span>55%</span>
+                    <span>100%</span>
+                </div>
+
+                <p class="gas-help">
+                    An alert is triggered when the simulated level reaches this value.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- GAS STATUS -->
+        <div class="gas-status-card" id="gasStatusCard">
+
+            <div class="gas-status-indicator">
+                <span id="gasStatusDot"></span>
+
+                <div>
+                    <h3 id="gasStatus">NORMAL</h3>
+                    <p id="gasMessage">
+                        No simulated gas leakage
+                    </p>
+                </div>
+            </div>
+
+            <div class="gas-status-details">
+                <div>
+                    <span>Current Level</span>
+                    <strong id="gasCurrentLevel">0%</strong>
+                </div>
+
+                <div>
+                    <span>Configured Threshold</span>
+                    <strong id="gasCurrentThreshold">60%</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="gas-disclaimer">
+            Demo only: This feature uses manually entered simulation values.
+            It does not measure actual gas concentration or provide real-world
+            gas leakage protection.
+        </p>
+
+    </section>
+
+    <!-- ANALYSIS AND RECOMMENDATIONS -->
+    <section class="details-section">
+
+        <div class="info-card">
+            <h3>Fire Analysis</h3>
+            <p id="analysis">No analysis available.</p>
+        </div>
+
+        <div class="info-card">
+            <h3>Response Recommendation</h3>
+            <p id="recommendation">No recommendation available.</p>
+        </div>
+
+        <div class="info-card">
+            <h3>Suppression Recommendation</h3>
+            <p id="suppression">No suppression recommendation available.</p>
+        </div>
+
+    </section>
+
+    <!-- SIX AGENTS -->
+    <section class="agents-section">
+
+        <div class="section-heading">
+            <h2>Multi-Agent System</h2>
+            <span>6 Intelligent Agents</span>
+        </div>
+
+        <div id="agentsContainer" class="agents-grid">
+            <div class="agent-card">Loading agents...</div>
+        </div>
+
+    </section>
+
+    <footer>
+        Intelligent Multi-Agent Fire Detection and Response Recommendation System
+    </footer>
+
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>
