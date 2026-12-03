@@ -19,7 +19,7 @@ EMERGENCY_CONTACT_EMAIL = os.getenv("EMERGENCY_CONTACT_EMAIL", "")
 
 EMAIL_DRY_RUN = os.getenv("EMAIL_DRY_RUN", "true").lower() == "true"
 
-NOTIFICATION_COOLDOWN = 300
+NOTIFICATION_COOLDOWN = 5
 
 last_notification_times = {}
 notification_lock = threading.Lock()

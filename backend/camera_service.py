@@ -29,6 +29,9 @@ CAMERA_MIRROR = True
 
 PREDICTION_WINDOW = 15
 
+# Run MobileNetV2 inference every 150 milliseconds
+PREDICTION_INTERVAL = 0.15
+
 INITIAL_MIN_VOTES = 10
 
 SWITCH_MIN_VOTES = 12
@@ -83,6 +86,12 @@ class CameraService:
 
         self.last_prediction = ""
         self.last_class = ""
+
+        # Prediction interval control and cached detection results
+        self.last_model_prediction_time = 0.0
+        self.cached_detection_class = "Analyzing"
+        self.cached_detection_stable = False
+        self.cached_confidence = 0.0
 
         # Class-switch confirmation
         self.switch_candidate = ""
@@ -657,23 +666,38 @@ class CameraService:
 
                 pil_image = Image.fromarray(rgb_frame)
 
-                # MobileNetV2 prediction
-                predicted_class, confidence = predict_image(
-                    pil_image,
-                    self.model
-                )
+                # Run MobileNetV2 only at the configured interval.
+                # Camera capture and dashboard streaming continue every loop.
+                current_time = time.time()
+                class_changed = False
 
-                self.last_prediction = predicted_class
+                if (
+                    current_time - self.last_model_prediction_time
+                    >= PREDICTION_INTERVAL
+                ):
+                    predicted_class, confidence = predict_image(
+                        pil_image,
+                        self.model
+                    )
 
-                # Detection stability
-                (
-                    class_name,
-                    stable,
-                    class_changed
-                ) = self._update_detection(
-                    predicted_class,
-                    confidence
-                )
+                    self.last_model_prediction_time = current_time
+                    self.last_prediction = predicted_class
+
+                    (
+                        self.cached_detection_class,
+                        self.cached_detection_stable,
+                        class_changed
+                    ) = self._update_detection(
+                        predicted_class,
+                        confidence
+                    )
+
+                    self.cached_confidence = confidence
+
+                # Reuse the most recent prediction between inference runs.
+                class_name = self.cached_detection_class
+                stable = self.cached_detection_stable
+                confidence = self.cached_confidence
 
                 # Calculate average confidence
                 if self.confidence_history:

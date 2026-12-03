@@ -23,7 +23,15 @@ BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "fire_model.pth"
 
 # Device configuration
-DEVICE = torch.device("cpu")
+# Device configuration
+if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+    DEVICE = torch.device("mps")
+elif torch.cuda.is_available():
+    DEVICE = torch.device("cuda")
+else:
+    DEVICE = torch.device("cpu")
+
+print(f"Using device: {DEVICE}")
 
 # Image preprocessing
 IMAGE_TRANSFORM = transforms.Compose([
