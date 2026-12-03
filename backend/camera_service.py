@@ -23,6 +23,10 @@ from logger import log_event
 # DETECTION STABILITY CONFIGURATION
 # --------------------------------------------------
 
+# Dashboard-only orientation correction.
+# True flips the streamed preview horizontally; set False if it looks reversed.
+CAMERA_MIRROR = True
+
 PREDICTION_WINDOW = 15
 
 INITIAL_MIN_VOTES = 10
@@ -833,9 +837,15 @@ class CameraService:
                 # ENCODE CAMERA FRAME
                 # ----------------------------------
 
+                # Correct the dashboard preview only. Keep the original
+                # frame unchanged for MobileNetV2 and condition analysis.
+                dashboard_frame = (
+                    cv2.flip(frame, 1) if CAMERA_MIRROR else frame
+                )
+
                 success, buffer = cv2.imencode(
                     ".jpg",
-                    frame
+                    dashboard_frame
                 )
 
                 if success:
