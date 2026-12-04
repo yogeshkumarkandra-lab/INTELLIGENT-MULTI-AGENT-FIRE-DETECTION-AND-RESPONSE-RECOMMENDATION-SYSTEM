@@ -1,5 +1,6 @@
+
 # --------------------------------
-# Suppression Agent
+# SUPPRESSION AGENT
 # --------------------------------
 
 def choose_suppression(
@@ -8,7 +9,7 @@ def choose_suppression(
 ):
 
     # --------------------------------
-    # Safe condition
+    # SAFE CONDITION
     # --------------------------------
 
     if risk == "SAFE":
@@ -17,7 +18,7 @@ def choose_suppression(
 
 
     # --------------------------------
-    # Smoke / warning condition
+    # WARNING CONDITION
     # --------------------------------
 
     if risk == "WARNING":
@@ -26,7 +27,7 @@ def choose_suppression(
 
 
     # --------------------------------
-    # Human review
+    # HUMAN REVIEW
     # --------------------------------
 
     if risk == "REVIEW":
@@ -35,7 +36,7 @@ def choose_suppression(
 
 
     # --------------------------------
-    # High-risk fire
+    # HIGH-RISK FIRE
     # --------------------------------
 
     if risk == "HIGH":
@@ -60,17 +61,13 @@ def choose_suppression(
 
             return "WATER / FOAM - SIMULATION"
 
-        elif fire_situation == "INDUSTRIAL":
-
-            return "SPECIALIZED AGENT / HUMAN REVIEW - SIMULATION"
-
         else:
 
-            return "GENERAL FIRE RESPONSE - SIMULATION"
+            return "GENERAL FIRE RESPONSE - HUMAN REVIEW"
 
 
     # --------------------------------
-    # Unknown condition
+    # UNKNOWN CONDITION
     # --------------------------------
 
     return "NO ACTION"

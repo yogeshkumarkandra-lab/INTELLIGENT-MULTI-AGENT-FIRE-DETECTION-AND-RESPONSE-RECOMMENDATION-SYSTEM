@@ -1,197 +1,259 @@
+
+import threading
+
 import torch
+from transformers import CLIPModel, CLIPProcessor
 
-from transformers import CLIPProcessor, CLIPModel
+
+# --------------------------------------------------
+# CONFIGURATION
+# --------------------------------------------------
+
+MODEL_NAME = "openai/clip-vit-base-patch32"
+DEVICE = torch.device("cpu")
+
+print(f"CLIP device: {DEVICE}")
 
 
-# --------------------------------
-# Load CLIP AI model
-# --------------------------------
+# These names MUST match suppression_agent.py.
 
-model_name = "openai/clip-vit-base-patch32"
+CONDITION_PROMPTS = {
+    "KITCHEN_OIL": (
+        "A real cooking oil or grease fire in a kitchen, "
+        "with burning oil in a pan."
+    ),
 
-processor = CLIPProcessor.from_pretrained(
-    model_name
+    "FLAMMABLE_LIQUID": (
+        "A real fire involving petrol, diesel, solvents "
+        "or other flammable liquids."
+    ),
+
+    "ELECTRICAL": (
+        "A real electrical fire involving wiring, "
+        "electrical equipment or appliances."
+    ),
+
+    "ORDINARY_SOLID": (
+        "A real fire involving ordinary solid materials "
+        "such as wood, paper, cardboard or cloth."
+    ),
+
+    "GAS": (
+        "A real fire caused by burning flammable gas "
+        "or a gas leak."
+    )
+}
+
+UNKNOWN_PROMPT = (
+    "A scene that does not clearly show any of these "
+    "specific fire types, or an unclear image."
 )
 
-model = CLIPModel.from_pretrained(
-    model_name
-)
-
-model.eval()
+CONFIDENCE_THRESHOLD = 0.30
 
 
-# --------------------------------
-# Situation names
-# --------------------------------
+# --------------------------------------------------
+# MODEL STATE
+# --------------------------------------------------
 
-situation_names = [
-    "ELECTRICAL",
-    "GAS",
-    "KITCHEN_OIL",
-    "FLAMMABLE_LIQUID",
-    "ORDINARY_SOLID",
-    "INDUSTRIAL"
-]
+_model = None
+_processor = None
+_text_inputs = None
+
+_model_lock = threading.Lock()
+_inference_lock = threading.Lock()
 
 
-# --------------------------------
-# Analyze fire condition
-# --------------------------------
+# --------------------------------------------------
+# LOAD MODEL
+# --------------------------------------------------
+
+def load_clip_model():
+
+    global _model
+    global _processor
+    global _text_inputs
+
+    with _model_lock:
+
+        if (
+            _model is not None
+            and _processor is not None
+            and _text_inputs is not None
+        ):
+            return _model, _processor, _text_inputs
+
+        print("Loading CLIP model on CPU...")
+
+        processor = CLIPProcessor.from_pretrained(
+            MODEL_NAME
+        )
+
+        model = CLIPModel.from_pretrained(
+            MODEL_NAME
+        )
+
+        model.to(DEVICE)
+        model.eval()
+
+        descriptions = list(CONDITION_PROMPTS.values())
+        descriptions.append(UNKNOWN_PROMPT)
+
+        text_inputs = processor(
+            text=descriptions,
+            padding=True,
+            truncation=True,
+            return_tensors="pt"
+        )
+
+        text_inputs = {
+            key: value.to(DEVICE)
+            for key, value in text_inputs.items()
+        }
+
+        _model = model
+        _processor = processor
+        _text_inputs = text_inputs
+
+        print("CLIP model loaded successfully.")
+
+        return _model, _processor, _text_inputs
+
+
+# --------------------------------------------------
+# ANALYZE FIRE CONDITION
+# --------------------------------------------------
 
 def analyze_condition(image, class_name):
 
-    # --------------------------------
-    # No fire
-    # --------------------------------
+    if image is None:
+
+        return (
+            "UNKNOWN",
+            0.0,
+            "No image supplied for condition analysis."
+        )
 
     if class_name == "No_Fire":
 
         return (
             "NO_FIRE",
             1.0,
-            "No fire condition detected"
+            "Normal scene detected."
         )
-
-
-    # --------------------------------
-    # Smoke
-    # --------------------------------
 
     if class_name == "Smoke":
 
         return (
             "UNKNOWN",
             0.0,
-            "Smoke detected - condition requires further analysis"
+            "Smoke detected. The fire source requires inspection."
         )
-
-
-    # --------------------------------
-    # Artificial fire
-    # --------------------------------
 
     if class_name == "Artificial_Fire":
 
         return (
             "UNKNOWN",
             0.0,
-            "Artificial fire-like pattern detected"
+            "Artificial flame classification. Verify the scene."
         )
-
-
-    # --------------------------------
-    # Safe fire
-    # --------------------------------
 
     if class_name == "Safe_Fire":
 
         return (
-            "ORDINARY_SOLID",
+            "UNKNOWN",
             0.0,
-            "Possible ordinary solid-material fire"
+            "Safe-fire classification. Verify the scene."
         )
 
+    if class_name != "Fire":
 
-    # --------------------------------
-    # Text conditions for CLIP
-    # --------------------------------
-
-    text_labels = [
-
-        "a photo of an electrical fire",
-
-        "a photo of a gas fire at a gas station",
-
-        "a photo of a kitchen cooking oil fire",
-
-        "a photo of a flammable liquid fire",
-
-        "a photo of an ordinary paper or wood fire",
-
-        "a photo of a high risk industrial chemical fire"
-    ]
-
-
-    # --------------------------------
-    # Prepare CLIP input
-    # --------------------------------
-
-    inputs = processor(
-        text=text_labels,
-        images=image,
-        return_tensors="pt",
-        padding=True
-    )
-
-
-    # --------------------------------
-    # AI prediction
-    # --------------------------------
-
-    with torch.no_grad():
-
-        outputs = model(**inputs)
-
-        probabilities = (
-            outputs.logits_per_image
-            .softmax(dim=1)
+        return (
+            "UNKNOWN",
+            0.0,
+            "Unsupported detection class."
         )
 
+    try:
 
-    # --------------------------------
-    # Get prediction
-    # --------------------------------
+        model, processor, text_inputs = load_clip_model()
 
-    confidence, index = torch.max(
-        probabilities,
-        dim=1
-    )
+        image = image.convert("RGB")
 
+        image_inputs = processor(
+            images=image,
+            return_tensors="pt"
+        )
 
-    predicted_situation = situation_names[
-        index.item()
-    ]
+        pixel_values = image_inputs["pixel_values"].to(DEVICE)
 
-    confidence_value = confidence.item()
+        # CLIP inference is protected by a lock.
+        with _inference_lock:
 
+            with torch.inference_mode():
 
-    # --------------------------------
-    # Description
-    # --------------------------------
+                outputs = model(
+                    input_ids=text_inputs["input_ids"],
+                    attention_mask=text_inputs["attention_mask"],
+                    pixel_values=pixel_values
+                )
 
-    descriptions = {
+                probabilities = torch.softmax(
+                    outputs.logits_per_image,
+                    dim=-1
+                )
 
-        "ELECTRICAL":
-            "Possible electrical fire condition",
+                confidence, predicted_index = torch.max(
+                    probabilities,
+                    dim=1
+                )
 
-        "GAS":
-            "Possible gas or gas-station fire condition",
+                confidence_value = float(confidence.item())
+                index = int(predicted_index.item())
 
-        "KITCHEN_OIL":
-            "Possible cooking oil fire condition",
+        condition_names = list(CONDITION_PROMPTS.keys())
 
-        "FLAMMABLE_LIQUID":
-            "Possible flammable liquid fire condition",
+        # The last prompt is UNKNOWN.
+        if index >= len(condition_names):
 
-        "ORDINARY_SOLID":
-            "Possible paper or wood fire condition",
+            return (
+                "UNKNOWN",
+                confidence_value,
+                "CLIP could not identify a specific fire condition."
+            )
 
-        "INDUSTRIAL":
-            "Possible high-risk industrial fire condition"
-    }
+        condition = condition_names[index]
 
+        if confidence_value < CONFIDENCE_THRESHOLD:
 
-    description = descriptions[
-        predicted_situation
-    ]
+            return (
+                "UNKNOWN",
+                confidence_value,
+                "Low CLIP confidence. Fire condition requires human verification."
+            )
 
+        description = (
+            f"Possible {condition.replace('_', ' ').lower()} "
+            f"fire condition identified by CLIP."
+        )
 
-    # --------------------------------
-    # Return result
-    # --------------------------------
+        print(
+            f"CLIP condition: {condition} "
+            f"({confidence_value * 100:.2f}%)"
+        )
 
-    return (
-        predicted_situation,
-        confidence_value,
-        description
-    )
+        return (
+            condition,
+            confidence_value,
+            description
+        )
+
+    except Exception as error:
+
+        print("CLIP condition analysis failed:", repr(error))
+
+        return (
+            "UNKNOWN",
+            0.0,
+            f"CLIP analysis failed: {error}"
+        )

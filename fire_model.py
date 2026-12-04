@@ -6,8 +6,9 @@ import torch.nn as nn
 from torchvision import models, transforms
 from PIL import Image
 
+from gpu_lock import GPU_INFERENCE_LOCK
 
-# Five classes used during model training
+
 CLASSES = [
     "Artificial_Fire",
     "Fire",
@@ -16,14 +17,10 @@ CLASSES = [
     "Smoke"
 ]
 
-# Project directory
 BASE_DIR = Path(__file__).resolve().parent
-
-# Trained model checkpoint
 MODEL_PATH = BASE_DIR / "fire_model.pth"
 
-# Device configuration
-# Device configuration
+
 if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
     DEVICE = torch.device("mps")
 elif torch.cuda.is_available():
@@ -33,7 +30,7 @@ else:
 
 print(f"Using device: {DEVICE}")
 
-# Image preprocessing
+
 IMAGE_TRANSFORM = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor()
@@ -41,22 +38,21 @@ IMAGE_TRANSFORM = transforms.Compose([
 
 
 def load_model(model_path=MODEL_PATH, device=DEVICE):
-    """
-    Load the trained MobileNetV2 model.
-    """
+    """Load the trained five-class MobileNetV2 model."""
+
+    model_path = Path(model_path)
+
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"Model checkpoint not found: {model_path}"
+        )
 
     model = models.mobilenet_v2(weights=None)
 
-    # Change final layer to support five classes
     model.classifier[1] = nn.Linear(
         model.classifier[1].in_features,
         len(CLASSES)
     )
-
-    if not Path(model_path).exists():
-        raise FileNotFoundError(
-            f"Model checkpoint not found: {model_path}"
-        )
 
     try:
         state_dict = torch.load(
@@ -65,53 +61,54 @@ def load_model(model_path=MODEL_PATH, device=DEVICE):
             weights_only=True
         )
     except TypeError:
-        # Compatibility with older PyTorch versions
         state_dict = torch.load(
             model_path,
             map_location=device
         )
 
     model.load_state_dict(state_dict)
-
     model.to(device)
     model.eval()
 
-    print("MobileNetV2 model loaded successfully.")
+    print(f"MobileNetV2 loaded successfully on {device}.")
 
     return model
 
 
 def predict_image(image, model, device=DEVICE):
-    """
-    Predict the class and confidence of an input image.
-
-    Returns:
-        predicted_class: Predicted class name
-        confidence: Prediction confidence between 0 and 1
-    """
+    """Predict the class and confidence of a PIL image."""
 
     if not isinstance(image, Image.Image):
         raise TypeError("Input must be a PIL Image.")
 
-    # Convert image to RGB
-    image = image.convert("RGB")
+    image_tensor = IMAGE_TRANSFORM(
+        image.convert("RGB")
+    ).unsqueeze(0)
 
-    # Preprocess image
-    image_tensor = IMAGE_TRANSFORM(image)
-    image_tensor = image_tensor.unsqueeze(0).to(device)
+    with GPU_INFERENCE_LOCK:
 
-    # Perform prediction
-    with torch.inference_mode():
-        outputs = model(image_tensor)
+        image_tensor = image_tensor.to(device)
 
-        probabilities = torch.softmax(outputs, dim=1)
+        with torch.inference_mode():
+            outputs = model(image_tensor)
 
-        confidence, predicted_index = torch.max(
-            probabilities,
-            dim=1
-        )
+            probabilities = torch.softmax(
+                outputs,
+                dim=1
+            )
 
-    predicted_class = CLASSES[predicted_index.item()]
-    confidence_value = confidence.item()
+            confidence, predicted_index = torch.max(
+                probabilities,
+                dim=1
+            )
+
+        if device.type == "mps":
+            torch.mps.synchronize()
+
+        predicted_class = CLASSES[
+            predicted_index.item()
+        ]
+
+        confidence_value = confidence.item()
 
     return predicted_class, confidence_value
